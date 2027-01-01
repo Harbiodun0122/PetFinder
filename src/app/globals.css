@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf6ee;
+  --color-paper: #fffdf9;
+  --color-sand: #eee4d2;
+  --color-forest: #1f4a33;
+  --color-pine: #143324;
+  --color-moss: #e4ece2;
+  --color-amber: #a8550f;
+  --color-apricot: #f2b26b;
+  --color-bark: #5a4030;
+  --color-ink: #22271f;
+  --color-muted: #5d6458;
+  --color-line: #e3d9c6;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-forest text-cream hover:bg-pine; }
+  .btn-accent { @apply bg-amber text-white hover:bg-bark; }
+  .btn-ghost { @apply border border-forest/30 text-forest hover:bg-moss; }
+  .btn-sm { @apply min-h-9 px-4 text-[0.8125rem]; }
+  .card { @apply rounded-2xl border border-line bg-paper shadow-[0_2px_10px_-4px_rgb(90_64_48/0.18)]; }
+  .field { @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[0.9375rem] text-ink placeholder:text-muted/70 aria-[invalid=true]:border-red-700; }
+  textarea.field { @apply py-2.5; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-bark; }
+  .error { @apply mt-1 text-sm text-red-700; }
+  .notice { @apply rounded-xl border border-apricot bg-apricot/15 px-4 py-3 text-sm text-bark; }
+  .h1 { @apply text-4xl font-bold text-pine sm:text-5xl; }
+  .h2 { @apply text-3xl font-bold text-pine sm:text-4xl; }
+  /* The collar tag: PetFinder's one signature shape, used for prices. */
+  .tag { @apply relative inline-flex items-center rounded-r-lg bg-apricot py-1 pr-3 pl-6 font-display text-base font-bold text-pine; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+  .tag::before { content: ""; position: absolute; left: 11px; top: calc(50% - 3px); height: 6px; width: 6px; border-radius: 99px; background: var(--color-paper); }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
