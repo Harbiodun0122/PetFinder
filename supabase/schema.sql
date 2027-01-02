@@ -144,5 +144,8 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke execute on all functions in schema public from public, anon, authenticated;
     grant execute on all functions in schema public to service_role;
+    -- Newer Supabase projects don't grant table access automatically.
+    grant usage on schema public to service_role;
+    grant select, insert, update, delete on all tables in schema public to service_role;
   end if;
 end $$;

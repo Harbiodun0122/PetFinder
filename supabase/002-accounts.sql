@@ -39,3 +39,5 @@ begin
   return true;
 end $$;
 
+-- Newer Supabase projects don't grant table access automatically.
+grant select, insert, update, delete on accounts to service_role;
