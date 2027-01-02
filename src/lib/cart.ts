@@ -1,8 +1,9 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { currentAccount } from "./account";
 import { db } from "./db";
 
+/** Carts belong to accounts, so signed-out visitors have none. */
 export async function readCart(): Promise<string[]> {
-  const id = (await cookies()).get("pf_cart")?.value;
-  return id && /^[0-9a-f-]{36}$/.test(id) ? db().getCart(id) : [];
+  const account = await currentAccount();
+  return account ? db().getCart(account.id) : [];
 }

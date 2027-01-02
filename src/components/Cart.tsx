@@ -1,7 +1,7 @@
 "use client";
 import { Check, ShoppingBag, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import { addToCart, removeFromCart } from "@/actions/cart";
 
@@ -21,6 +21,8 @@ export function AddToCart({ petId, name, available, small }: { petId: string; na
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const size = small ? "btn-sm" : "";
+  const router = useRouter();
+  const path = usePathname();
   if (!available) return null;
   if (ids.includes(petId)) {
     return <Link href="/cart" className={`btn btn-ghost ${size}`}><Check aria-hidden className="size-4" />In cart</Link>;
@@ -29,7 +31,12 @@ export function AddToCart({ petId, name, available, small }: { petId: string; na
     <div className="flex flex-col gap-1">
       <button type="button" disabled={pending} className={`btn btn-primary ${size}`} aria-label={`Add ${name} to cart`}
         onClick={() => start(async () => {
-          try { const r = await addToCart(petId); setIds(r.ids); setError(r.error ?? ""); }
+          try {
+            const r = await addToCart(petId);
+            // Not signed in: create an account, then come back with this pet in the cart.
+            if (r.signIn) { router.push(`/signup?${new URLSearchParams({ next: path + window.location.search, add: petId })}`); return; }
+            setIds(r.ids); setError(r.error ?? "");
+          }
           catch { setError("Couldn't update your cart. Try again."); }
         })}>
         <ShoppingBag aria-hidden className="size-4" />{pending ? "Adding…" : "Add to cart"}

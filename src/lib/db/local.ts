@@ -2,11 +2,11 @@ import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { availabilityOf } from "../availability";
-import type { Breed, Category, Message, Order, Pet } from "../types";
+import type { Account, Breed, Category, Message, Order, Pet } from "../types";
 import { seedData } from "./seed";
 import type { Store } from "./store";
 
-interface Data { categories: Category[]; breeds: Breed[]; pets: Pet[]; carts: Record<string, string[]>; orders: Order[]; messages: Message[] }
+interface Data { categories: Category[]; breeds: Breed[]; pets: Pet[]; carts: Record<string, string[]>; orders: Order[]; messages: Message[]; accounts: Account[] }
 
 /**
  * A JSON file standing in for the database, so the shop runs with no setup.
@@ -18,10 +18,11 @@ export function createLocalStore(dir = process.env.PETFINDER_DATA_DIR || path.jo
 
   async function load(): Promise<Data> {
     try {
-      return JSON.parse(await readFile(file, "utf8")) as Data;
+      // Data files from earlier versions have no accounts list yet.
+      return { accounts: [], ...JSON.parse(await readFile(file, "utf8")) } as Data;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-      return { ...seedData(), carts: {}, orders: [], messages: [] };
+      return { ...seedData(), carts: {}, orders: [], messages: [], accounts: [] };
     }
   }
   /** Runs one read or write at a time, which makes each write atomic. */
@@ -116,7 +117,8 @@ export function createLocalStore(dir = process.env.PETFINDER_DATA_DIR || path.jo
       }
       const pets = order.items.map((i) => d.pets.find((p) => p.id === i.petId));
       const conflict = order.fulfilment === "cancelled" || pets.some((p) => !p || p.status === "sold" || (availabilityOf(p) === "reserved" && p.reservedOrderId !== orderId));
-      Object.assign(order, { paidReference: reference, amountPaid: amount, paidAt: now() });
+      // Money arriving is news even if the order was already opened.
+      Object.assign(order, { paidReference: reference, amountPaid: amount, paidAt: now(), adminSeen: false });
       if (conflict) {
         order.paymentStatus = "review";
         order.history.push({ at: now(), note: "Payment arrived, but the order was cancelled or a pet was no longer free. Contact the customer or refund." });
@@ -138,6 +140,17 @@ export function createLocalStore(dir = process.env.PETFINDER_DATA_DIR || path.jo
 
     addMessage: (m) => run((d) => { d.messages.unshift(m); }, true),
     listMessages: () => run((d) => d.messages),
+
+    unseenCounts: () => run((d) => ({ orders: d.orders.filter((o) => o.adminSeen === false).length, messages: d.messages.filter((m) => m.adminSeen === false).length })),
+    markOrderSeen: (id) => run((d) => { const o = d.orders.find((x) => x.id === id); if (o) o.adminSeen = true; }, true),
+    markMessagesSeen: (ids) => run((d) => { for (const m of d.messages) if (ids.includes(m.id)) m.adminSeen = true; }, true),
+
+    createAccount: (a) => run((d) => {
+      if (d.accounts.some((x) => x.email === a.email)) throw new Error("EMAIL_TAKEN");
+      d.accounts.push(a);
+    }, true),
+    setPassword: (id, passwordHash) => run((d) => { const a = d.accounts.find((x) => x.id === id); if (a) a.passwordHash = passwordHash; }, true),
+    getAccount: (by) => run((d) => d.accounts.find((a) => (by.id && a.id === by.id) || (by.email && a.email === by.email)) ?? null),
 
     async saveImage(name, bytes) {
       await mkdir(path.join(dir, "uploads"), { recursive: true });

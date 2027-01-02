@@ -1,8 +1,10 @@
 import { ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { RemoveFromCart } from "@/components/Cart";
 import { PetImage } from "@/components/PetImage";
+import { currentAccount } from "@/lib/account";
 import { readCart } from "@/lib/cart";
 import { getPublicPets } from "@/lib/catalog";
 import { getConfig } from "@/lib/config";
@@ -11,6 +13,7 @@ import { money } from "@/lib/format";
 export const metadata: Metadata = { title: "Your cart", robots: { index: false } };
 
 export default async function CartPage() {
+  if (!(await currentAccount())) redirect("/login?next=/cart");
   const [ids, all] = await Promise.all([readCart(), getPublicPets()]);
   const { currency, locale } = getConfig();
   const items = ids.map((id) => ({ id, pet: all.find((p) => p.id === id) }));

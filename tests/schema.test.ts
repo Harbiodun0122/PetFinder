@@ -11,7 +11,7 @@ test("schema, seed and stock functions", async () => {
   const order = (id: string) => JSON.stringify({
     id, reference: `PF-${id}`, access_token: "t", customer: { fullName: "Ada", email: "Ada@x.co", phone: "0803", address: "", city: "", state: "" },
     instructions: "", method: "collection", items: [{ petId: "pet-bella" }], subtotal: 1, delivery_fee: 0, total: 1, currency: "NGN",
-    payment_status: "unpaid", fulfilment: "awaiting_payment", provider: null, attempts: [], paid_reference: null, amount_paid: 0, paid_at: null, history: [], created_at: new Date().toISOString(),
+    payment_status: "unpaid", fulfilment: "awaiting_payment", provider: null, attempts: [], paid_reference: null, amount_paid: 0, paid_at: null, history: [], created_at: new Date().toISOString(), admin_seen: false,
   });
   const until = new Date(Date.now() + 60000).toISOString();
   const value = async <T>(sql: string, args: unknown[] = []) => Object.values((await pg.query<Record<string, T>>(sql, args)).rows[0])[0];

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import type { Breed, Category, Message, Order, Pet } from "../types";
+import type { Account, Breed, Category, Message, Order, Pet } from "../types";
 import type { Store } from "./store";
 
 const snake = (k: string) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
@@ -77,6 +77,27 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
 
     addMessage: (m) => exec(sb.from("messages").insert(rename(m, snake))),
     listMessages: () => rows<Message>(sb.from("messages").select().order("created_at", { ascending: false })),
+
+    async unseenCounts() {
+      const count = async (table: string) => {
+        const { count, error } = await sb.from(table).select("id", { count: "exact", head: true }).eq("admin_seen", false);
+        if (error) throw new Error(error.message);
+        return count ?? 0;
+      };
+      const [orders, messages] = await Promise.all([count("orders"), count("messages")]);
+      return { orders, messages };
+    },
+    markOrderSeen: (id) => exec(sb.from("orders").update({ admin_seen: true }).eq("id", id)),
+    markMessagesSeen: (ids) => exec(sb.from("messages").update({ admin_seen: true }).in("id", ids)),
+
+    async createAccount(a) {
+      const { error } = await sb.from("accounts").insert(rename(a, snake));
+      if (error) throw new Error(error.code === "23505" ? "EMAIL_TAKEN" : error.message);
+    },
+    setPassword: (id, passwordHash) => exec(sb.from("accounts").update({ password_hash: passwordHash }).eq("id", id)),
+    getAccount: async (by) => by.id
+      ? one<Account>(sb.from("accounts").select().eq("id", by.id))
+      : by.email ? one<Account>(sb.from("accounts").select().eq("email", by.email)) : null,
 
     async saveImage(name, bytes, contentType) {
       check(await sb.storage.from("pet-images").upload(name, bytes, { contentType }));

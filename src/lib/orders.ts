@@ -59,7 +59,7 @@ export async function placeOrder(input: CheckoutInput, petIds: string[]): Promis
     items: chosen.map((p) => ({ petId: p.id, name: p.name, breed: breeds.find((b) => b.id === p.breedId)?.name ?? "", price: p.price, image: p.images[0] ?? "" })),
     subtotal, deliveryFee, total: subtotal + deliveryFee, currency: config.currency,
     paymentStatus: "unpaid", fulfilment: "awaiting_payment", provider: null, attempts: [], paidReference: null,
-    amountPaid: 0, paidAt: null, history: [{ at, note: "Order placed." }], createdAt: at,
+    amountPaid: 0, paidAt: null, history: [{ at, note: "Order placed." }], createdAt: at, adminSeen: false,
   };
   const held = await db().createOrder(order, holdUntil());
   if (!held.ok) throw new OrderError("Someone else has just reserved one of these pets. Go back to your cart to update it.");

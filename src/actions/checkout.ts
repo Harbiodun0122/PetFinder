@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { currentAccount } from "@/lib/account";
 import { readCart } from "@/lib/cart";
 import { db } from "@/lib/db";
 import { checkoutSchema, OrderError, orderPath, placeOrder, startPayment } from "@/lib/orders";
@@ -16,13 +17,13 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
     return { errors, values, message: "Check the highlighted fields." };
   }
   if (!(await allow("checkout", 8, 10))) return { values, message: "Too many attempts. Wait a few minutes and try again." };
+  const account = await currentAccount();
+  if (!account) redirect("/login?next=/checkout");
   let destination: string;
   try {
     const order = await placeOrder(parsed.data, await readCart());
     // The order now exists and holds the pets, so the cart can be emptied.
-    const { cookies } = await import("next/headers");
-    const cart = (await cookies()).get("pf_cart")?.value;
-    if (cart) await db().setCart(cart, []);
+    await db().setCart(account.id, []);
     try {
       destination = (await startPayment(order)) ?? orderPath(order);
     } catch (e) {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { updateOrder } from "@/actions/admin";
 import { Flash } from "@/components/Flash";
+import { MarkSeen } from "@/components/MarkSeen";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -16,6 +17,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   return (
     <>
       <Flash {...await searchParams} />
+      {order.adminSeen === false && <MarkSeen orderId={order.id} />}
       <h1 className="h2 mb-6">Order {order.reference}</h1>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card p-5"><h2 className="mb-3 font-bold text-pine">Customer</h2>

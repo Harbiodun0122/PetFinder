@@ -43,5 +43,8 @@ export interface Order {
   amountPaid: number; paidAt: string | null;
   history: { at: string; note: string }[];
   createdAt: string;
+  /** False until someone opens it in the admin panel. */
+  adminSeen: boolean;
 }
-export interface Message { id: string; name: string; email: string; phone: string; body: string; petName: string; createdAt: string }
+export interface Account { id: string; email: string; fullName: string; passwordHash: string; createdAt: string }
+export interface Message { id: string; name: string; email: string; phone: string; body: string; petName: string; createdAt: string; adminSeen: boolean }

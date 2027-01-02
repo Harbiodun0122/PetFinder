@@ -174,3 +174,12 @@ export async function saveBreed(categoryId: string, id: string | null, form: For
   });
 }
 export async function deleteBreed(id: string) { await run(() => db().deleteBreed(id)); }
+
+export async function markOrderSeen(id: string) {
+  await requireAdmin();
+  await db().markOrderSeen(id);
+}
+export async function markMessagesSeen(ids: string[]) {
+  await requireAdmin();
+  await db().markMessagesSeen(z.array(z.string()).max(500).parse(ids));
+}

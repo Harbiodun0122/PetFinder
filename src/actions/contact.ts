@@ -20,7 +20,7 @@ export async function sendMessage(_: FormState, form: FormData): Promise<FormSta
   if (!parsed.success) return { values, errors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])) };
   if (!(await allow("contact", 5, 10))) return { values, message: "Too many messages. Wait a few minutes." };
   try {
-    await db().addMessage({ id: randomUUID(), ...parsed.data, createdAt: new Date().toISOString() });
+    await db().addMessage({ id: randomUUID(), ...parsed.data, createdAt: new Date().toISOString(), adminSeen: false });
   } catch (e) {
     console.error(e);
     return { values, message: "Your message didn't send. Try again, or call us." };

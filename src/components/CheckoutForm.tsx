@@ -10,6 +10,7 @@ import { keepForm } from "./useKeepForm";
 const STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
 
 interface Props {
+  account: { fullName: string; email: string };
   items: { id: string; name: string; breed: string; price: number }[];
   deliveryFee: number; delivery: boolean; collection: boolean; collectionAddress: string;
   currency: string; locale: string; provider: string | null;
@@ -34,8 +35,8 @@ export function CheckoutForm(p: Props) {
           <legend className="sr-only">Your details</legend>
           <h2 className={legend} aria-hidden>Your details</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" name="fullName" autoComplete="name" required defaultValue={v.fullName} error={e.fullName} className="sm:col-span-2" />
-            <Field label="Email address" name="email" type="email" autoComplete="email" required defaultValue={v.email} error={e.email} />
+            <Field label="Full name" name="fullName" autoComplete="name" required defaultValue={v.fullName ?? p.account.fullName} error={e.fullName} className="sm:col-span-2" />
+            <Field label="Email address" name="email" type="email" autoComplete="email" required defaultValue={v.email ?? p.account.email} error={e.email} />
             <Field label="Phone number" name="phone" type="tel" autoComplete="tel" required defaultValue={v.phone} error={e.phone} />
           </div>
         </fieldset>

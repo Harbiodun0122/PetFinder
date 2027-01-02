@@ -38,11 +38,17 @@ create table orders (
   fulfilment text not null default 'awaiting_payment' check (fulfilment in ('awaiting_payment','processing','ready','out_for_delivery','completed','cancelled')),
   provider text, attempts text[] not null default '{}', paid_reference text unique,
   amount_paid bigint not null default 0, paid_at timestamptz,
-  history jsonb not null default '[]', created_at timestamptz not null default now()
+  history jsonb not null default '[]', created_at timestamptz not null default now(),
+  admin_seen boolean not null default false
 );
 create table messages (
   id text primary key, name text not null, email text not null, phone text not null default '', body text not null,
-  pet_name text not null default '', created_at timestamptz not null default now()
+  pet_name text not null default '', created_at timestamptz not null default now(),
+  admin_seen boolean not null default false
+);
+create table accounts (
+  id text primary key, email text not null unique, full_name text not null, password_hash text not null,
+  created_at timestamptz not null default now()
 );
 
 alter table categories enable row level security;
@@ -52,6 +58,7 @@ alter table customers enable row level security;
 alter table carts enable row level security;
 alter table orders enable row level security;
 alter table messages enable row level security;
+alter table accounts enable row level security;
 
 create function log_entry(note text) returns jsonb language sql as $$
   select jsonb_build_array(jsonb_build_object('at', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'), 'note', note))
@@ -115,10 +122,10 @@ begin
     where p.id is null or p.status = 'sold' or (p.reserved_until > now() and p.reserved_order_id is distinct from o.id)
   ) into conflict;
   if conflict then
-    update orders set paid_reference = p_reference, amount_paid = p_amount, paid_at = now(), payment_status = 'review',
+    update orders set paid_reference = p_reference, amount_paid = p_amount, paid_at = now(), payment_status = 'review', admin_seen = false,
       history = history || log_entry('Payment arrived, but the order was cancelled or a pet was no longer free. Contact the customer or refund.') where id = o.id;
   else
-    update orders set paid_reference = p_reference, amount_paid = p_amount, paid_at = now(), payment_status = 'paid', fulfilment = 'processing',
+    update orders set paid_reference = p_reference, amount_paid = p_amount, paid_at = now(), admin_seen = false, payment_status = 'paid', fulfilment = 'processing',
       history = history || log_entry('Payment verified (' || p_reference || ').') where id = o.id;
     update pets set status = 'sold', reserved_order_id = o.id, reserved_until = null where id = any(ids);
   end if;

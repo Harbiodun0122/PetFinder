@@ -38,6 +38,14 @@ For Flutterwave, use a v3 secret key; v4 credentials work differently.
 An order is marked paid only after the server asks the provider and the reference, amount and
 currency match. Redirect parameters and webhook bodies are never trusted on their own.
 
+## Customer accounts
+
+Visitors must create an account to add pets to a cart or check out. Passwords are stored hashed
+(scrypt), and sessions are signed with `ADMIN_SESSION_SECRET`, which must be set in production.
+"Forgot password" emails a link that works once, for 30 minutes. It needs `RESEND_API_KEY`,
+`EMAIL_FROM` (on a domain verified with Resend) and the correct `SITE_URL`. Under `npm run dev`
+without email settings, the link is printed in your terminal. There is no email verification at sign-up.
+
 ## How stock works
 
 - Placing an order holds each pet for 30 minutes.

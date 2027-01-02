@@ -26,3 +26,29 @@ export async function sendConfirmation(order: Order) {
     console.error("Confirmation email failed", order.reference, e);
   }
 }
+
+/** Without email settings, local development prints the link in the terminal instead. */
+export const resetEmailAvailable = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) || process.env.NODE_ENV !== "production";
+
+export async function sendPasswordReset(to: string, link: string) {
+  const key = process.env.RESEND_API_KEY, from = process.env.EMAIL_FROM;
+  const c = getConfig();
+  if (!key || !from) {
+    // Never written to production logs: anyone reading them could take over the account.
+    if (process.env.NODE_ENV !== "production") console.log(`\nPassword reset link for ${to}:\n${link}\n`);
+    return;
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST", signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from, to, reply_to: c.email, subject: `Reset your ${c.name} password`,
+        html: `<p>Someone asked to reset the password for this email.</p><p><a href="${esc(link)}">Choose a new password</a>. The link works for 30 minutes.</p><p>If this wasn't you, ignore this email.</p>`,
+      }),
+    });
+    if (!res.ok) console.error("Reset email failed", res.status);
+  } catch (e) {
+    console.error("Reset email failed", e);
+  }
+}

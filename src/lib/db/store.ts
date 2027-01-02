@@ -1,4 +1,4 @@
-import type { Breed, Category, Message, Order, Pet } from "../types";
+import type { Account, Breed, Category, Message, Order, Pet } from "../types";
 
 export interface HoldResult { ok: boolean; unavailable: string[] }
 export interface PaidResult { order: Order; firstTime: boolean }
@@ -38,6 +38,16 @@ export interface Store {
 
   addMessage(m: Message): Promise<void>;
   listMessages(): Promise<Message[]>;
+
+  /** Orders and messages nobody in the admin panel has opened yet. */
+  unseenCounts(): Promise<{ orders: number; messages: number }>;
+  markOrderSeen(id: string): Promise<void>;
+  markMessagesSeen(ids: string[]): Promise<void>;
+
+  /** Throws if the email already has an account. */
+  createAccount(a: Account): Promise<void>;
+  setPassword(accountId: string, passwordHash: string): Promise<void>;
+  getAccount(by: { id?: string; email?: string }): Promise<Account | null>;
 
   /** Returns the public URL of the stored image. */
   saveImage(name: string, bytes: Uint8Array, contentType: string): Promise<string>;

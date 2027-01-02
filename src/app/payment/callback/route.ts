@@ -6,7 +6,8 @@ import { confirmPayment, orderPath } from "@/lib/orders";
 /** The provider sends the customer back here. The URL proves nothing; we verify. */
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
-  const reference = q.get("ref") ?? "";
+  // Flutterwave adds tx_ref and status; fall back to tx_ref if it rewrites our query.
+  const reference = (q.get("ref") ?? q.get("tx_ref") ?? "").split("?")[0];
   const { siteUrl } = getConfig();
   const cancelled = q.get("cancelled") === "1" || q.get("status") === "cancelled";
   let path = "/";
